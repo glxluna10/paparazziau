@@ -2,12 +2,13 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>iOS Dark AU</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main class="phone" id="phone">
+      <div class="vp" id="vp">
       <!-- 1. LOCK SCREEN -->
       <section class="screen lock away" id="lock">
         <!-- Ikon earphone di atas lockscreen: muncul hanya kalau pemain memilih "pakai earphone" di halaman judul -->
@@ -519,6 +520,14 @@
         <button class="ec-replay" id="ecReplay">Ulangi dari awal</button>
       </section>
       <div class="dim" id="dim"></div>
+      <textarea id="nativeIn" rows="1" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-label="Ketik pesan" tabindex="-1"></textarea>
+      </div>
+      <!-- Tombol navigasi Android: Recent / Beranda / Kembali -->
+      <nav class="navbar" id="navbar" aria-label="Navigasi">
+        <button id="navRecent" aria-label="Aplikasi terbaru"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 5v14M12 5v14M18 5v14"/></svg></button>
+        <button id="navHome" aria-label="Beranda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7.5"/></svg></button>
+        <button id="navBack" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button>
+      </nav>
     </main>
     <script src="script.js"></script>
   </body>

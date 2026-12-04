@@ -3723,3 +3723,38 @@ button {
   opacity: 1;
   pointer-events: auto;
 }
+
+
+/* =========================================================================
+   PERUBAHAN: navbar Android, keypad sandi lebih lega, keyboard bawaan HP
+   ========================================================================= */
+.phone { --nav: 48px; }
+.vp { position: absolute; inset: 0 0 var(--nav) 0; overflow: hidden; }
+.navbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--nav); z-index: 999;
+  display: flex; align-items: center; justify-content: space-around;
+  background: #000; padding: 0 12%;
+}
+.navbar button { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85); }
+.navbar button:active { color: #fff; background: radial-gradient(circle, rgba(255,255,255,.18) 0 18px, transparent 19px); }
+.home-bar, .kb-home { display: none !important; }
+.chat-input { padding-bottom: 10px; }
+.chat.typing .chat-input { padding-bottom: 8px; }
+
+/* textarea tersembunyi penerima ketikan dari keyboard bawaan HP */
+#nativeIn {
+  position: absolute; left: 0; top: 0; width: 2px; height: 2px; padding: 0; border: 0;
+  opacity: 0; resize: none; font-size: 16px; pointer-events: none; z-index: -1;
+}
+.phone.native-kb .kb { display: none !important; }
+
+/* Layar sandi: ukuran mengikuti tinggi layar supaya tidak sesak */
+.passcode { --key: clamp(54px, 9dvh, 78px); padding-top: clamp(20px, 6dvh, 72px); justify-content: flex-start; }
+.passcode .pc-title { font-size: 18px; }
+.passcode .pc-hint { max-width: 340px; font-size: 11px; line-height: 1.4; margin-top: 6px; }
+.passcode .dots { margin: 16px 0 clamp(14px, 3.5dvh, 40px); }
+.passcode .keypad { grid-template-columns: repeat(3, var(--key)); gap: clamp(10px, 1.8dvh, 16px) 22px; }
+.passcode .keypad button { width: var(--key); height: var(--key); font-size: calc(var(--key) * .42); }
+.passcode .keypad button small { font-size: 9px; letter-spacing: 1.6px; margin-top: 2px; }
+.pc-bottom { grid-template-columns: repeat(3, var(--key)); column-gap: 22px; margin-top: 8px; }
+.passcode .pc-action { font-size: 15px; padding: 6px 0; }

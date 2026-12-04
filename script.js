@@ -1114,6 +1114,12 @@
     sendBtn.hidden = !has;
     micBtn.hidden = has;
     keepCaretVisible();
+    if (nativeIn.value !== draft) {
+      nativeIn.value = draft;
+      if (document.activeElement === nativeIn) nativeIn.setSelectionRange(caret, caret);
+    } else if (document.activeElement === nativeIn && nativeIn.selectionStart !== caret) {
+      nativeIn.setSelectionRange(caret, caret);
+    }
     refreshSuggest();
     refreshHint();
     if (naming) $('ncSave').disabled = !has;
@@ -1380,21 +1386,72 @@
       if (performance.now() - t0 < ms) stickRAF = requestAnimationFrame(loop);
     })();
   }
+  /* Keyboard bawaan HP (layar sentuh). Keyboard iOS buatan tetap dipakai di laptop
+     dan saat pengetikan otomatis (supaya tombolnya tampak ditekan sendiri). */
+  const NATIVE = window.matchMedia('(pointer: coarse)').matches;
+  const nativeIn = $('nativeIn');
+  let kbNative = false;
+  function focusNative() {
+    try {
+      nativeIn.focus({ preventScroll: true });
+      nativeIn.setSelectionRange(caret, caret);
+    } catch (_) {}
+  }
+  nativeIn.addEventListener('input', () => {
+    if (AU.locked) {
+      nativeIn.value = draft;
+      return;
+    }
+    keyClick();
+    draft = nativeIn.value;
+    caret = nativeIn.selectionStart ?? draft.length;
+    refreshField();
+  });
+  nativeIn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && naming) {
+      e.preventDefault();
+      saveContact();
+    }
+  });
+  nativeIn.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (kbOn && kbNative && document.activeElement !== nativeIn) closeKb();
+    }, 250);
+  });
+  // cegah fokus lepas saat kolom ketik disentuh, lalu fokuskan lagi setelah klik
+  ['chatInput', 'cpSlot', 'ncSlot'].forEach((id) => {
+    $(id).addEventListener('mousedown', (e) => {
+      if (kbNative && kbOn && !e.target.closest('.chat-plus')) e.preventDefault();
+    });
+    $(id).addEventListener('click', (e) => {
+      if (kbOn && kbNative && !AU.locked && !e.target.closest('.chat-plus, .chat-send')) focusNative();
+    });
+  });
+
   function openKb() {
+    const nat = NATIVE && !autoRunning && !AU.locked;
+    if (kbOn && kbNative !== nat) closeKb();
     if (!kbOn) {
       kbOn = true;
+      kbNative = nat;
+      phone.classList.toggle('native-kb', nat);
       buildKeys();
       refreshField();
-      kb.style.marginBottom = '0px';
-      kb.setAttribute('aria-hidden', 'false');
+      if (!nat) {
+        kb.style.marginBottom = '0px';
+        kb.setAttribute('aria-hidden', 'false');
+      }
       chatSec.classList.add('typing');
     }
     field.classList.add('focus');
+    if (kbNative) focusNative();
     stickBottom();
   }
   function closeKb() {
     if (!kbOn) return;
     kbOn = false;
+    if (kbNative) nativeIn.blur();
+    kbNative = false;
     endTouch();
     kb.style.marginBottom = -kb.offsetHeight + 'px';
     kb.setAttribute('aria-hidden', 'true');
@@ -1491,7 +1548,7 @@
         e.stopImmediatePropagation();
         return;
       }
-      if (!kbOn || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!kbOn || kbNative || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') {
         closeKb();
         e.stopImmediatePropagation();
@@ -2557,6 +2614,7 @@
     for (const k of path[layer][to] || []) await tapKey(k);
   }
   async function autoType(text) {
+    if (kbNative) closeKb();
     openKb();
     await wait(650); // tunggu keyboard naik
     shift = 0; // ketikan tanpa kapital otomatis, sama seperti isi naskah
@@ -2605,6 +2663,40 @@
     }
     armStep(); // munculkan hint langkah berikutnya (kalau ada)
   }
+  /* =========================================================================
+     NAVBAR ANDROID: Recent | Beranda | Kembali
+     ========================================================================= */
+  const gameStarted = () => lock.style.display === 'none';
+  $('navHome').addEventListener('click', () => {
+    if (!gameStarted() || AU.locked) return;
+    closeKb();
+    closeViewOnce();
+    window.closeChatRoomCustom();
+    closeWa();
+    closeCC();
+    closeLibrary();
+    goPage(0);
+  });
+  $('navBack').addEventListener('click', () => {
+    if (AU.locked) return;
+    if (!gameStarted()) {
+      if (passcode.classList.contains('show')) cancel();
+      return;
+    }
+    if (kbOn) return closeKb();
+    if (voSec.classList.contains('show')) return closeViewOnce();
+    if (naming) return closeNaming();
+    if (picking || sending) return closePicker();
+    if (attOpen) return closeAtt();
+    if (infoSec.classList.contains('show')) return closeInfo();
+    if (chatSec.classList.contains('show')) return window.closeChatRoomCustom();
+    if (waSec.classList.contains('show')) return closeWa();
+    if (cc.classList.contains('show')) return closeCC();
+    if (folderOpen()) return closeFolder();
+    if (libOpen()) return closeLibrary();
+    if (page > 0) goPage(0);
+  });
+
   Object.assign(AU, { say, notify, typing, wait, setChatStatus, skipTime }); // biar bisa dites dari Console
   armStep();
 
