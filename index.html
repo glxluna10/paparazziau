@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>iOS Dark AU</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="phone" id="phone">
+      <!-- 1. LOCK SCREEN -->
+      <section class="screen lock away" id="lock">
+        <!-- Ikon earphone di atas lockscreen: muncul hanya kalau pemain memilih "pakai earphone" di halaman judul -->
+        <svg class="lock-phones" id="lockPhones" viewBox="0 0 24 24" aria-label="Earphone terhubung" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 16v-4a8 8 0 0 1 16 0v4" />
+          <rect x="2.5" y="14.5" width="4.5" height="7" rx="2" />
+          <rect x="17" y="14.5" width="4.5" height="7" rx="2" />
+        </svg>
+        <div class="lock-top">
+          <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4Z" /></svg>
+          <div class="lock-date" id="lockDate"></div>
+          <div class="lock-time" id="lockTime">00:00</div>
+        </div>
+        <button class="lock-hint" id="unlockBtn" aria-label="Geser ke atas untuk membuka">
+          <span class="chev"></span>
+          <span>Geser ke atas untuk membuka</span>
+        </button>
+        <div class="home-bar"></div>
+      </section>
+
+      <!-- Banner "Earphone terhubung" (muncul sebentar setelah pemain memilih pakai earphone) -->
+      <div class="phone-toast" id="phoneToast" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 16v-4a8 8 0 0 1 16 0v4" />
+          <rect x="2.5" y="14.5" width="4.5" height="7" rx="2" />
+          <rect x="17" y="14.5" width="4.5" height="7" rx="2" />
+        </svg>
+        <span><b>Earphone</b><small>Terhubung</small></span>
+      </div>
+
+      <!-- 2a. INTRO / JUDUL (tampil pertama, sebelum lockscreen) -->
+      <section class="screen intro show" id="intro" aria-hidden="false">
+        <div class="intro-body">
+          <h1 class="intro-title">PAPARAZZI</h1>
+          <p class="intro-sub">An Interactive AU by @lallunadream</p>
+          <div class="intro-note">
+            <p>Tolong sertakan Kredit jika ingin membagikan AU ini ke platform lain, dan jangan upload full. Terima kasih.</p>
+            <hr />
+            <p>Baru tersedia chapter 1 (tahap awal). Jika ingin menyimpan progress, buka aplikasi Safari dan cari checkpoint.</p>
+            <hr />
+            <p class="intro-phones">🎧 Gunakan earphone sebelum memulai permainan agar kamu bisa mendengarkan suaranya.</p>
+            <p class="intro-silent">Pastikan mode senyap di ponselmu mati dan volume dinyalakan.</p>
+          </div>
+        </div>
+        <div class="intro-actions">
+          <button class="intro-pill" id="introBtn">Mulai (pakai earphone)</button>
+          <button class="intro-mute" id="introMute">Lanjut tanpa earphone (tanpa suara)</button>
+        </div>
+      </section>
+
+      <!-- 2. PASSCODE SCREEN -->
+      <section class="screen passcode" id="passcode" aria-hidden="true">
+        <div class="pc-title">Masukkan Kode Sandi</div>
+        <p class="pc-hint" id="pcHint">Petunjuk: Sandi dapat berubah. Saat ini sandinya merupakan tahun kelahiran developer. Coba lihat kalender di lockscreen. Jangan pernah sebarkan kodenya.</p>
+        <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+        <div class="keypad" id="keypad">
+          <button data-key="1">1<small>&nbsp;</small></button>
+          <button data-key="2">2<small>ABC</small></button>
+          <button data-key="3">3<small>DEF</small></button>
+          <button data-key="4">4<small>GHI</small></button>
+          <button data-key="5">5<small>JKL</small></button>
+          <button data-key="6">6<small>MNO</small></button>
+          <button data-key="7">7<small>PQRS</small></button>
+          <button data-key="8">8<small>TUV</small></button>
+          <button data-key="9">9<small>WXYZ</small></button>
+          <span></span>
+          <button data-key="0">0</button>
+          <span></span>
+        </div>
+        <div class="pc-bottom">
+          <button class="pc-action" id="emergencyBtn" tabindex="-1">Emergency</button>
+          <span></span>
+          <button class="pc-action" id="actionBtn">Cancel</button>
+        </div>
+      </section>
+
+      <!-- 3. HOME SCREEN -->
+      <section class="screen home" id="home">
+        <div class="status">
+          <span id="statusTime">9:41</span>
+          <span class="status-r">5G &nbsp;🔋</span>
+        </div>
+
+        <div class="pager" id="pager">
+          <div class="track" id="track">
+            <div class="page">
+              <div class="widgets">
+                <div class="wcell">
+                  <div class="widget weather">
+                    <div>
+                      <div class="w-label">Medan</div>
+                      <div class="w-big">29°</div>
+                    </div>
+                    <div class="w-sub">☁️ Berawan<br />T:32° R:24°</div>
+                  </div>
+                  <span class="w-name">Cuaca</span>
+                </div>
+                <div class="wcell">
+                  <div class="widget cal">
+                    <div class="cal-month" id="calMonth"></div>
+                    <div class="cal-grid" id="calGrid"></div>
+                  </div>
+                  <span class="w-name">Kalender</span>
+                </div>
+              </div>
+
+              <div class="grid">
+                <a class="app"><img src="icons/notes.jpg" alt="" /><em>Catatan</em></a>
+                <a class="app"><img src="icons/gallery.jpg" alt="" /><em>Foto</em></a>
+                <a class="app"
+                  ><span class="cal-icon"><b id="ciDay">Minggu</b><strong id="ciNum">15</strong></span
+                  ><em>Kalender</em></a
+                >
+                <a class="app"><img src="icons/instagram.jpg" alt="" /><em>Instagram</em></a>
+                <a class="app"><img src="icons/camera.jpg" alt="" /><em>Kamera</em></a>
+                <a class="app"><img src="icons/music.jpg" alt="" /><em>Musik</em></a>
+                <a class="app" id="waApp"
+                  ><span class="badge-wrap"><img src="icons/whatsapp.jpg" alt="WhatsApp" /><span class="badge" id="waBadge" aria-hidden="true">1</span></span
+                  ><em>WhatsApp</em></a
+                >
+              </div>
+            </div>
+            <div class="page"></div>
+          </div>
+        </div>
+
+        <div class="page-dots"><i class="on"></i><i></i></div>
+        <div class="dock">
+          <img src="icons/telephone.jpg" alt="Telepon" />
+          <img src="icons/messages.jpg" alt="Pesan" />
+          <img src="icons/settings.jpg" alt="Setelan" />
+          <img src="icons/safari.jpg" alt="Safari" />
+        </div>
+        <div class="home-bar"></div>
+        <!-- Perpustakaan Aplikasi (tarik dari bawah ke atas) -->
+        <section class="library" id="library" aria-hidden="true">
+          <div class="lib-search">🔍&nbsp; Perpustakaan Aplikasi</div>
+          <div class="lib-grid">
+            <div class="lib-card">
+              <div class="lib-icons">
+                <img src="icons/instagram.jpg" alt="Instagram" /><img src="icons/whatsapp.jpg" alt="WhatsApp" /><img src="icons/messages.jpg" alt="Pesan" />
+                <div class="lib-mini"><img src="icons/x.jpg" alt="X" /><img src="icons/telephone.jpg" alt="Telepon" /><img src="icons/gmail.jpg" alt="Gmail" /><img src="icons/contacts.jpg" alt="Kontak" /></div>
+              </div>
+              <span>Sosial</span>
+            </div>
+            <div class="lib-card">
+              <div class="lib-icons">
+                <img src="icons/Youtube.jpg" alt="YouTube" /><img src="icons/tiktok.jpg" alt="TikTok" /><img src="icons/music.jpg" alt="Musik" />
+                <div class="lib-mini"><img src="icons/spotify%20logo.jpg" alt="Spotify" /><img src="icons/gallery.jpg" alt="Foto" /><img src="icons/camera.jpg" alt="Kamera" /><img src="icons/appstore.jpg" alt="App Store" /></div>
+              </div>
+              <span>Hiburan</span>
+            </div>
+            <div class="lib-card">
+              <div class="lib-icons">
+                <img src="icons/mobilelegend.jpg" alt="Mobile Legends" /><img src="icons/roblox.jpg" alt="Roblox" /><img src="icons/honorofking.jpg" alt="Honor of King" />
+                <div class="lib-mini"><img src="icons/blockblast.jpg" alt="Block Blast" /><img src="icons/zepeto.jpg" alt="Zepeto" /></div>
+              </div>
+              <span>Permainan</span>
+            </div>
+            <div class="lib-card">
+              <div class="lib-icons">
+                <img src="icons/safari.jpg" alt="Safari" /><img src="icons/files.jpg" alt="Berkas" /><img src="icons/calculator.jpg" alt="Kalkulator" />
+                <div class="lib-mini"><img src="icons/clock.jpg" alt="Jam" /><img src="icons/notes.jpg" alt="Catatan" /><img src="icons/settings.jpg" alt="Setelan" /><img src="icons/maps.jpg" alt="Maps" /></div>
+              </div>
+              <span>Utilitas</span>
+            </div>
+          </div>
+          <!-- Folder terbuka: isinya dibuat otomatis dari kartu yang diketuk -->
+          <div class="folder" id="folder" aria-hidden="true">
+            <div class="folder-title" id="folderTitle"></div>
+            <div class="folder-panel"><div class="folder-grid" id="folderGrid"></div></div>
+          </div>
+          <button class="lib-close" id="libClose" aria-label="Tutup"><i></i></button>
+        </section>
+        <!-- Pusat Kontrol (tarik dari atas ke bawah) -->
+        <section class="cc" id="cc" aria-hidden="true">
+          <div class="cc-grid">
+            <div class="cc-tile cc-conn">
+              <button class="cc-btn" data-tog data-c="air">✈️</button>
+              <button class="cc-btn on" data-tog data-c="cell">📶</button>
+              <button class="cc-btn on" data-tog data-c="wifi">📡</button>
+              <button class="cc-btn on" data-tog data-c="bt">🎧</button>
+            </div>
+            <div class="cc-tile cc-media">
+              <small>Tidak diputar</small>
+              <div class="cc-play"><span>⏮</span><span>⏯</span><span>⏭</span></div>
+            </div>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 1; grid-row: 3">🔒</button>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 2; grid-row: 3">🖥️</button>
+            <div class="cc-tile cc-slider" id="sBright" style="grid-column: 3; grid-row: 3/5">
+              <div class="cc-fill"></div>
+              <svg class="cc-ico" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="cc-tile cc-slider" id="sVolume" style="grid-column: 4; grid-row: 3/5">
+              <div class="cc-fill"></div>
+              <svg class="cc-ico" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z" />
+                <path class="w1" d="M15 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path class="w2" d="M17.5 7a7.5 7.5 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <button class="cc-tile cc-wide" data-tog style="grid-column: 1/3; grid-row: 4">🌙&nbsp; Fokus</button>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 1; grid-row: 5">🔦</button>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 2; grid-row: 5">⏱️</button>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 3; grid-row: 5">🧮</button>
+            <button class="cc-tile cc-sq" data-tog style="grid-column: 4; grid-row: 5">📷</button>
+          </div>
+        </section>
+      </section>
+      <!-- 4. BANNER NOTIFIKASI (muncul setelah unlock) -->
+      <div class="notif" id="notif" role="alert" aria-hidden="true" hidden>
+        <span class="notif-av">
+          <span class="notif-ava" id="notifAva"></span>
+          <img class="notif-app" src="icons/whatsapp.jpg" alt="" />
+        </span>
+        <div class="notif-text">
+          <div class="notif-row"><b>besticuu🤍</b><small>sekarang</small></div>
+          <p>Selesai kuliah, nongki di cafe yuk. Ntar kita pergi barengan aja, gue nunggu di bawah yah depan fakultas lo. Soalnya gedung lo juga deket sama parkiran, hehe.</p>
+        </div>
+      </div>
+
+      <!-- 5a. DAFTAR CHAT WHATSAPP (tampil saat ikon WhatsApp diketuk) -->
+      <section class="wa" id="wa" aria-hidden="true">
+        <div class="wa-status"><span id="waTime">9:41</span><span>5G &nbsp;🔋</span></div>
+        <div class="wa-top">
+          <button class="wa-circle" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="12" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="19" cy="12" r="2" />
+            </svg>
+          </button>
+          <span class="sp"></span>
+          <button class="wa-circle" aria-label="Kamera">
+            <svg width="22" height="22" viewBox="0 0 24 24">
+              <rect x="3" y="7" width="18" height="13" rx="3" fill="currentColor" />
+              <rect x="8" y="4" width="8" height="4" rx="1.5" fill="currentColor" />
+              <circle cx="12" cy="13.5" r="3.4" fill="#1c1c1e" />
+            </svg>
+          </button>
+          <button class="wa-circle green" aria-label="Chat baru">
+            <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16" /></svg>
+          </button>
+        </div>
+        <h1>Chats</h1>
+        <div class="wa-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" /></svg
+          >Ask Meta AI or Search
+        </div>
+        <div class="wa-filters"><span class="on">All</span><span>Unread</span><span>Favorites</span><span>Groups</span><span class="pl">+</span></div>
+
+        <!-- Isi daftar chat dibuat otomatis oleh script.js (renderChatList) -->
+        <div class="wa-list" id="waDynamicList"></div>
+
+        <div class="wa-ai"><span></span></div>
+        <nav class="wa-tabs">
+          <div>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="16" cy="16" r="11" />
+              <circle cx="16" cy="16" r="6.5" /></svg
+            >Updates
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" /></svg
+            >Calls
+          </div>
+          <div>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="16" cy="9" r="4" />
+              <circle cx="6.5" cy="13" r="3" />
+              <circle cx="25.5" cy="13" r="3" />
+              <path d="M8 26c0-4.5 3.6-7.5 8-7.5s8 3 8 7.5M2 22c0-3 2-5 4.5-5M30 22c0-3-2-5-4.5-5" /></svg
+            >Communities
+          </div>
+          <div class="on">
+            <svg viewBox="0 0 32 32" fill="currentColor">
+              <ellipse cx="13" cy="14" rx="11" ry="9.5" />
+              <path d="M22 7.5c5 .4 8 3.6 8 7.5 0 2.4-1.2 4.4-3.2 5.8l.6 4-4.4-2.4c-1.6.3-3 .2-4.4-.2 4.6-1.6 7.2-5.200 7.200-9.200 0-2.100-.7-3.600-1.800-5.500z" /></svg
+            >Chats
+          </div>
+          <div>
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="16" cy="16" r="10.5" stroke-dasharray="4.2 2.6" />
+              <circle cx="16" cy="16" r="7" />
+              <circle cx="16" cy="16" r="2.6" /></svg
+            >Settings
+          </div>
+        </nav>
+        <button class="wa-close" id="waClose" aria-label="Tutup WhatsApp"><i></i></button>
+      </section>
+
+      <!-- 5. RUANG CHAT WHATSAPP (wallpaper diatur lewat --chat-bg di style.css) -->
+      <section class="chat" id="chat" aria-hidden="true">
+        <header class="chat-head">
+          <button class="chat-back" id="chatBack" aria-label="Kembali">&#8249;</button>
+          <span class="chat-ava">?</span>
+          <div class="chat-who"><b>my boo🤍</b><small>online</small></div>
+        </header>
+        <div class="chat-body" id="chatBody">
+          <div class="chat-day">Hari ini</div>
+          <div class="msg in"><span>Honey, kapan pulang? Segera kabari dede ya biar dijemput</span><time id="chatMsgTime">12:00</time></div>
+        </div>
+        <!-- Hint samar: kalimat yang harus diketik pembaca (diisi oleh script.js) -->
+        <div class="hint" id="hint" aria-hidden="true"></div>
+        <!-- Bar untuk nomor yang belum disimpan (chat dengan unknown: true) -->
+        <div class="chat-unknown" id="chatUnknown">
+          <p>Pengirim ini tidak ada di kontak Anda.</p>
+          <div class="cu-btns">
+            <button class="cu-block" id="cuBlock">Blokir</button>
+            <button class="cu-add" id="cuAdd">Tambah ke Kontak</button>
+          </div>
+        </div>
+        <footer class="chat-input" id="chatInput">
+          <button class="chat-plus" id="chatPlus" aria-label="Lampiran">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+            </svg>
+          </button>
+          <!-- prettier-ignore -->
+          <div class="chat-field" id="chatField" role="textbox" aria-label="Pesan"><span id="cfText"><span class="caret"></span></span><span class="cf-ph" id="cfPh">Pesan</span></div>
+          <button class="chat-send" id="chatSend" aria-label="Kirim" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          </button>
+          <span class="chat-mic" id="chatMic" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+          </span>
+        </footer>
+
+        <div class="chat-readonly" id="chatReadonly"></div>
+
+        <!-- Form Kontak Baru (kolom ketik dipindah ke #ncSlot oleh script.js) -->
+        <div class="nc" id="nc" aria-hidden="true">
+          <div class="nc-top">
+            <button class="nc-cancel" id="ncCancel">Batal</button>
+            <b>Kontak Baru</b>
+            <button class="nc-save" id="ncSave" disabled>Simpan</button>
+          </div>
+          <div class="nc-ava" id="ncAva"></div>
+          <div class="nc-card">
+            <div class="nc-row">
+              <label>Nama</label>
+              <div class="nc-slot" id="ncSlot"></div>
+            </div>
+            <div class="nc-row"><label>Telepon</label><span id="ncPhone"></span></div>
+          </div>
+        </div>
+
+        <!-- Lembar lampiran (ikon klip) -->
+        <div class="att-dim" id="attDim"></div>
+        <div class="att" id="att" aria-hidden="true">
+          <div class="att-grip"></div>
+          <div class="att-grid">
+            <button class="att-it"><span class="att-ic">📄</span>Dokumen</button>
+            <button class="att-it"><span class="att-ic">📷</span>Kamera</button>
+            <button class="att-it"><span class="att-ic">🖼️</span>Galeri</button>
+            <button class="att-it"><span class="att-ic">🎧</span>Audio</button>
+            <button class="att-it"><span class="att-ic">📍</span>Lokasi</button>
+            <button class="att-it" id="attContact"><span class="att-ic">👤</span>Kontak</button>
+            <button class="att-it"><span class="att-ic">📊</span>Poll</button>
+            <button class="att-it"><span class="att-ic">📅</span>Acara</button>
+          </div>
+        </div>
+
+        <!-- Pilih kontak (kolom ketik dipindah ke #cpSlot oleh script.js) -->
+        <div class="cp" id="cp" aria-hidden="true">
+          <div class="cp-top">
+            <button class="cp-back" id="cpBack" aria-label="Kembali">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8" /></svg>
+            </button>
+            <div class="cp-slot" id="cpSlot"></div>
+            <button class="cp-clear" id="cpClear" aria-label="Hapus" hidden>×</button>
+          </div>
+          <div class="cp-chips" id="cpChips"></div>
+          <div class="cp-list" id="cpList"></div>
+          <button class="cp-fab" id="cpNext" aria-label="Lanjut" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+
+        <!-- Kirim kontak -->
+        <div class="cs" id="cs" aria-hidden="true">
+          <div class="cs-top">
+            <button class="cs-back" id="csBack" aria-label="Kembali">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8" /></svg>
+            </button>
+            <b>Kirim kontak</b>
+          </div>
+          <div class="cs-who"><span class="cp-ava" id="csAva"></span><b id="csName"></b></div>
+          <div class="cs-row">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+            </svg>
+            <div class="cs-num"><span id="csPhone"></span><small>Seluler</small></div>
+            <span class="cs-ck">✓</span>
+          </div>
+          <button class="cs-fab pulse" id="csSend" aria-label="Kirim">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l.1 6.5L15 12 3.5 13.9z" /></svg>
+          </button>
+        </div>
+
+        <!-- Keyboard iOS (tombol dibuat oleh script.js) -->
+        <div class="kb" id="kb" data-layer="abc" aria-hidden="true">
+          <div class="kb-suggest" id="kbSuggest"><button></button><button></button><button></button></div>
+          <div class="kb-keys" id="kbKeys"></div>
+          <div class="kb-bottom">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <circle cx="9" cy="10" r=".9" fill="currentColor" />
+              <circle cx="15" cy="10" r=".9" fill="currentColor" />
+              <path d="M7.8 14.2a5 5 0 0 0 8.4 0" />
+            </svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <rect x="9" y="3" width="6" height="12" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+            </svg>
+          </div>
+          <div class="kb-home"></div>
+          <div class="kb-pop" id="kbPop"></div>
+        </div>
+      </section>
+      <!-- 5b. INFO KONTAK / GRUP -->
+      <section class="info" id="info" aria-hidden="true">
+        <header class="info-nav">
+          <button class="info-back" id="infoBack" aria-label="Kembali">
+            <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8" /></svg><span>Kembali</span>
+          </button>
+          <b id="infoTitle">Info Kontak</b>
+          <button class="info-edit">Edit</button>
+        </header>
+        <div class="info-scroll" id="infoScroll"></div>
+      </section>
+      <!-- 6. FOTO SEKALI LIHAT (penampil foto layar penuh) -->
+      <section class="vo" id="vo" aria-hidden="true">
+        <header class="vo-top">
+          <button class="vo-close" id="voClose" aria-label="Tutup">&times;</button>
+          <div class="vo-who"><b id="voWho"></b><small>Foto &middot; sekali lihat</small></div>
+        </header>
+        <div class="vo-stage">
+          <img id="voImg" alt="" />
+          <div class="vo-miss">Foto belum ditaruh.<br />Simpan fotonya di:<br /><b id="voPath"></b></div>
+        </div>
+      </section>
+
+      <!-- 7. LAYAR MATI + MONOLOG (diketik pelan, ketuk di mana saja untuk lanjut) -->
+      <section class="blackout" id="blackout" aria-hidden="true">
+        <p class="bo-text" id="boText"></p>
+        <div class="bo-hint" id="boHint">ketuk layar dimana saja untuk melanjutkan</div>
+      </section>
+      <!-- 8. BANNER TELEPON MASUK (muncul saat ponsel berdering) -->
+      <div class="callbn" id="callBn" role="alert" aria-hidden="true">
+        <span class="callbn-av" id="callBnAva"></span>
+        <div class="callbn-t"><b id="callBnName"></b><small>WhatsApp Audio&hellip;</small></div>
+        <button class="callbn-btn dec" id="callDec" aria-label="Tolak">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+          </svg>
+        </button>
+        <button class="callbn-btn acc" id="callAcc" aria-label="Terima">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 9. LAYAR PANGGILAN (rekaman suara diputar di sini) -->
+      <section class="call" id="call" aria-hidden="true">
+        <div class="call-top">
+          <div class="call-ava" id="callAva"></div>
+          <h2 id="callName"></h2>
+          <p class="call-st" id="callSt">WhatsApp Audio</p>
+        </div>
+        <div class="call-cap" id="callCap"></div>
+        <div class="call-bot">
+          <div class="call-grid">
+            <button><span>&#128263;</span><small>Bisu</small></button>
+            <button><span>&#128266;</span><small>Speaker</small></button>
+            <button><span>&#9742;&#65039;</span><small>Keypad</small></button>
+          </div>
+          <button class="call-end" id="callEnd" aria-label="Akhiri">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 10. KARTU PENUTUP CHAPTER -->
+      <section class="endcard" id="endcard" aria-hidden="true">
+        <!-- Video ending: taruh file ending.mp4 di folder yang sama dengan index.html -->
+        <video class="ec-video" id="ecVideo" src="ending.mp4" muted playsinline preload="auto"></video>
+        <div class="ec-grain"></div>
+        <div class="ec-beat"></div>
+        <div class="ec-inner">
+          <div class="ec-orn"><i></i><b></b><i></i></div>
+          <h1 class="ec-title" id="ecTitle" aria-label="PAPARAZZI">PAPARAZZI</h1>
+          <div class="ec-line"></div>
+          <p class="ec-sub">CHAPTER 01 END</p>
+          <p class="ec-next">Nantikan chapter 02 nya.<br /><em>stay tuned.</em></p>
+        </div>
+        <button class="ec-replay" id="ecReplay">Ulangi dari awal</button>
+      </section>
+      <div class="dim" id="dim"></div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
