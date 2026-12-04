@@ -2669,21 +2669,26 @@
   const gameStarted = () => lock.style.display === 'none';
   $('navHome').addEventListener('click', () => {
     if (!gameStarted() || AU.locked) return;
+    closeSwitcher(true);
     closeKb();
     closeViewOnce();
     window.closeChatRoomCustom();
     closeWa();
+    closePhotos();
     closeCC();
     closeLibrary();
     goPage(0);
   });
+  $('navRecent').addEventListener('click', () => (swOpen() ? closeSwitcher() : openSwitcher()));
   $('navBack').addEventListener('click', () => {
     if (AU.locked) return;
     if (!gameStarted()) {
       if (passcode.classList.contains('show')) cancel();
       return;
     }
+    if (swOpen()) return closeSwitcher();
     if (kbOn) return closeKb();
+    if (phSec.classList.contains('show')) return phViewOpen() ? closePhView() : closePhotos();
     if (voSec.classList.contains('show')) return closeViewOnce();
     if (naming) return closeNaming();
     if (picking || sending) return closePicker();
@@ -2696,6 +2701,241 @@
     if (libOpen()) return closeLibrary();
     if (page > 0) goPage(0);
   });
+
+
+  /* =========================================================================
+     APLIKASI FOTO + PENGGANTI APLIKASI (RECENT)
+     ========================================================================= */
+  const phSec = $('ph'),
+    phGrid = $('phGrid'),
+    phView = $('phView'),
+    phStrip = $('phStrip');
+  // Foto di folder galery/ (foto01.jpg ... fotoNN.jpg). Tambah jumlahnya di sini kalau menambah foto.
+  const PHOTO_COUNT = 17;
+  const PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => `galery/foto${String(i + 1).padStart(2, '0')}.jpg`);
+  phGrid.innerHTML = PHOTOS.map((s, i) => `<button data-i="${i}" aria-label="Foto ${i + 1}"><img src="${s}" alt="" loading="lazy" /></button>`).join('');
+  $('phCount').innerHTML = `${PHOTOS.length} Foto<small>Diperbarui baru saja</small>`;
+  phStrip.innerHTML = PHOTOS.map((s) => `<div><img src="${s}" alt="" /></div>`).join('');
+
+  const phViewOpen = () => phView.classList.contains('show');
+  function openPhotos() {
+    closeLibrary();
+    closeCC();
+    hideBanner('up');
+    $('phTime').textContent = $('statusTime').textContent;
+    phSec.classList.add('show');
+    phSec.setAttribute('aria-hidden', 'false');
+    // seperti iPhone: Koleksi terbuka di foto paling baru (paling bawah)
+    const sc = $('phScroll');
+    sc.scrollTop = sc.scrollHeight;
+  }
+  function closePhView() {
+    phView.classList.remove('show', 'bare');
+    phView.setAttribute('aria-hidden', 'true');
+  }
+  function closePhotos() {
+    closePhView();
+    phSec.classList.remove('show');
+    phSec.setAttribute('aria-hidden', 'true');
+  }
+  function openPhView(i) {
+    phView.classList.remove('bare');
+    phView.classList.add('show');
+    phView.setAttribute('aria-hidden', 'false');
+    phStrip.style.scrollBehavior = 'auto';
+    phStrip.scrollLeft = i * phStrip.clientWidth;
+    updatePhSub();
+  }
+  function updatePhSub() {
+    const w = phStrip.clientWidth || 1;
+    const i = Math.max(0, Math.min(PHOTOS.length - 1, Math.round(phStrip.scrollLeft / w)));
+    $('phVSub').textContent = `${$('statusTime').textContent} · ${i + 1} dari ${PHOTOS.length}`;
+    $('phHeart').classList.toggle('on', !!phFav[i]);
+    phStrip.dataset.i = i;
+  }
+  const phFav = {};
+  phGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]');
+    if (b) openPhView(+b.dataset.i);
+  });
+  phStrip.addEventListener('scroll', updatePhSub, { passive: true });
+  phStrip.addEventListener('click', () => phView.classList.toggle('bare'));
+  $('phVBack').addEventListener('click', closePhView);
+  $('phHeart').addEventListener('click', () => {
+    const i = +phStrip.dataset.i || 0;
+    phFav[i] = !phFav[i];
+    updatePhSub();
+  });
+  window.addEventListener('app:open', (e) => {
+    if (e.detail === 'Foto') openPhotos();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && phSec.classList.contains('show')) phViewOpen() ? closePhView() : closePhotos();
+  });
+
+  /* ---------- Pengganti aplikasi ---------- */
+  const sw = $('sw'),
+    swTrack = $('swTrack');
+  const APPS = { WhatsApp: { icon: 'icons/whatsapp.jpg', name: 'WhatsApp' }, Foto: { icon: 'icons/gallery.jpg', name: 'Foto' } };
+  let recents = []; // paling baru di depan
+  const touchApp = (n) => {
+    recents = [n, ...recents.filter((x) => x !== n)];
+  };
+  window.addEventListener('app:open', (e) => APPS[e.detail] && touchApp(e.detail));
+  // aplikasi dibuka lewat cara lain (mis. ketuk banner notifikasi) juga dicatat
+  const watch = (el, name) => new MutationObserver(() => el.classList.contains('show') && recents[0] !== name && touchApp(name)).observe(el, { attributes: true, attributeFilter: ['class'] });
+  watch(waSec, 'WhatsApp');
+  watch(chatSec, 'WhatsApp');
+  watch(phSec, 'Foto');
+
+  const swOpen = () => sw.classList.contains('show');
+  const foreground = () => (phSec.classList.contains('show') ? 'Foto' : waSec.classList.contains('show') || chatSec.classList.contains('show') ? 'WhatsApp' : null);
+  const busyScene = () => ['vo', 'call', 'blackout', 'endcard'].some((id) => $(id).classList.contains('show'));
+
+  function snapshotOf(name) {
+    const src = name === 'Foto' ? phSec : chatSec.classList.contains('show') ? chatSec : waSec;
+    const c = src.cloneNode(true);
+    c.removeAttribute('id');
+    c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    c.classList.add('show');
+    c.setAttribute('aria-hidden', 'true');
+    return c;
+  }
+
+  function buildSwitcher() {
+    const vp = $('vp'),
+      vw = vp.clientWidth,
+      vh = vp.clientHeight,
+      k = Math.min(0.62, (vh - 110) / vh);
+    swTrack.innerHTML = '';
+    recents.forEach((name, idx) => {
+      const a = APPS[name];
+      const card = document.createElement('div');
+      card.className = 'sw-card';
+      card.dataset.app = name;
+      card.style.animationDelay = idx * 50 + 'ms';
+      card.innerHTML = `<div class="sw-meta"><img src="${a.icon}" alt="" /><span>${a.name}</span></div><div class="sw-view"><div class="sw-snap"></div></div>`;
+      const view = card.querySelector('.sw-view'),
+        snap = card.querySelector('.sw-snap');
+      view.style.width = vw * k + 'px';
+      view.style.height = vh * k + 'px';
+      snap.style.width = vw + 'px';
+      snap.style.height = vh + 'px';
+      snap.style.transform = `scale(${k})`;
+      snap.appendChild(snapshotOf(name));
+      if (name === 'Foto') {
+        // samakan posisi gulir foto di pratinjau dengan yang sebenarnya
+        const cs = snap.querySelector('.ph-strip'),
+          cg = snap.querySelector('.ph-scroll');
+        if (cs) cs.scrollLeft = phStrip.scrollLeft;
+        if (cg) cg.scrollTop = $('phScroll').scrollTop;
+      }
+      swTrack.appendChild(card);
+    });
+    sw.classList.toggle('none', !recents.length);
+  }
+
+  function openSwitcher() {
+    if (!gameStarted() || AU.locked || busyScene()) return;
+    const fg = foreground();
+    if (fg) touchApp(fg);
+    closeKb();
+    closeLibrary();
+    closeCC();
+    buildSwitcher();
+    sw.classList.add('show');
+    sw.setAttribute('aria-hidden', 'false');
+    swTrack.scrollLeft = 0;
+  }
+  function closeSwitcher() {
+    sw.classList.remove('show');
+    sw.setAttribute('aria-hidden', 'true');
+  }
+
+  function switchTo(name) {
+    closeSwitcher();
+    if (name === 'Foto') {
+      if (!phSec.classList.contains('show')) {
+        closeKb();
+        window.closeChatRoomCustom();
+        closeWa();
+        openPhotos();
+      }
+    } else {
+      if (phSec.classList.contains('show')) closePhotos();
+      if (!waSec.classList.contains('show') && !chatSec.classList.contains('show')) openWa();
+    }
+    touchApp(name);
+  }
+  function killApp(name) {
+    recents = recents.filter((x) => x !== name);
+    if (name === 'Foto') closePhotos();
+    else {
+      closeKb();
+      window.closeChatRoomCustom();
+      closeWa();
+    }
+    if (!recents.length) sw.classList.add('none');
+  }
+
+  // geser kartu ke atas untuk menutup, ketuk untuk membuka, ketuk area kosong untuk kembali
+  let swDrag = null;
+  swTrack.addEventListener('pointerdown', (e) => {
+    const card = e.target.closest('.sw-card');
+    swDrag = card ? { card, x: e.clientX, y: e.clientY, t: performance.now(), mode: null, dy: 0 } : null;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!swDrag) return;
+    const dx = e.clientX - swDrag.x,
+      dy = e.clientY - swDrag.y;
+    if (!swDrag.mode && Math.hypot(dx, dy) > 8) swDrag.mode = Math.abs(dy) > Math.abs(dx) && dy < 0 ? 'up' : 'other';
+    if (swDrag.mode === 'up') {
+      swDrag.dy = dy;
+      swDrag.card.classList.add('drag');
+      swDrag.card.style.transform = `translateY(${dy}px)`;
+      swDrag.card.style.opacity = Math.max(0.2, 1 + dy / 420);
+    }
+  });
+  const swEndDrag = () => {
+    if (!swDrag) return;
+    const d = swDrag;
+    swDrag = null;
+    if (d.mode === 'up') {
+      const fast = -d.dy / (performance.now() - d.t) > 0.5;
+      if (-d.dy > 110 || (fast && -d.dy > 40)) {
+        d.card.classList.add('gone');
+        d.card.style.transform = '';
+        d.card.style.opacity = '';
+        const name = d.card.dataset.app;
+        setTimeout(() => {
+          d.card.remove();
+          killApp(name);
+        }, 260);
+      } else {
+        d.card.style.transition = 'transform .25s var(--ease), opacity .25s';
+        d.card.style.transform = '';
+        d.card.style.opacity = '';
+        setTimeout(() => {
+          d.card.style.transition = '';
+          d.card.classList.remove('drag');
+        }, 260);
+      }
+      d.card.dataset.dragged = '1';
+      setTimeout(() => delete d.card.dataset.dragged, 60);
+    } else if (d.mode) {
+      d.card.dataset.dragged = '1';
+      setTimeout(() => delete d.card.dataset.dragged, 60);
+    }
+  };
+  window.addEventListener('pointerup', swEndDrag);
+  window.addEventListener('pointercancel', swEndDrag);
+  swTrack.addEventListener('click', (e) => {
+    const card = e.target.closest('.sw-card');
+    if (!card) return closeSwitcher();
+    if (card.dataset.dragged) return;
+    switchTo(card.dataset.app);
+  });
+  sw.addEventListener('click', (e) => e.target === sw && closeSwitcher());
 
   Object.assign(AU, { say, notify, typing, wait, setChatStatus, skipTime }); // biar bisa dites dari Console
   armStep();

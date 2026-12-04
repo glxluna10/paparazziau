@@ -519,6 +519,43 @@
         </div>
         <button class="ec-replay" id="ecReplay">Ulangi dari awal</button>
       </section>
+      <!-- 11. APLIKASI FOTO (galeri) -->
+      <section class="ph" id="ph" aria-hidden="true">
+        <div class="ph-scroll" id="phScroll"><div class="ph-grid" id="phGrid"></div><div class="ph-count" id="phCount"></div></div>
+        <header class="ph-head">
+          <div class="ph-status"><span id="phTime">9:41</span><span>5G &nbsp;🔋</span></div>
+          <div class="ph-title"><h1>Koleksi</h1><span class="ph-pill">Pilih</span></div>
+        </header>
+        <div class="ph-bottom">
+          <div class="ph-seg"><span>Tahun</span><span>Bulan</span><span>Hari</span><span class="on">Semua</span></div>
+          <nav class="ph-tabs">
+            <div class="on"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Koleksi</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 5"/></svg>Album</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Cari</div>
+          </nav>
+        </div>
+        <!-- Penampil foto layar penuh -->
+        <div class="ph-view" id="phView" aria-hidden="true">
+          <div class="ph-vtop">
+            <button class="ph-vback" id="phVBack" aria-label="Kembali"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg></button>
+            <div class="ph-vtitle"><b>Hari Ini</b><small id="phVSub"></small></div>
+            <span class="ph-vgap"></span>
+          </div>
+          <div class="ph-strip" id="phStrip"></div>
+          <div class="ph-vbar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+            <svg id="phHeart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-8-4.7-8-10.6A4.4 4.4 0 0 1 12 7.600a4.4 4.4 0 0 1 8 2.300c0 5.900-8 10.600-8 10.600z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. PENGGANTI APLIKASI (tombol 3 garis) gaya iPhone -->
+      <section class="sw" id="sw" aria-hidden="true">
+        <div class="sw-track" id="swTrack"></div>
+        <div class="sw-empty" id="swEmpty">Tidak ada aplikasi yang baru dibuka</div>
+      </section>
       <div class="dim" id="dim"></div>
       <textarea id="nativeIn" rows="1" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-label="Ketik pesan" tabindex="-1"></textarea>
       </div>
