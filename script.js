@@ -1388,7 +1388,7 @@
   }
   /* Keyboard bawaan HP (layar sentuh). Keyboard iOS buatan tetap dipakai di laptop
      dan saat pengetikan otomatis (supaya tombolnya tampak ditekan sendiri). */
-  const NATIVE = window.matchMedia('(pointer: coarse)').matches;
+  const NATIVE = false; // keyboard HP dimatikan: selalu pakai keyboard iOS buatan (navbar tetap di bawah keyboard)
   const nativeIn = $('nativeIn');
   let kbNative = false;
   function focusNative() {
