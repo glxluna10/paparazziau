@@ -1076,7 +1076,7 @@
   let caret = 0; // posisi kursor di dalam draft (0 = paling depan)
   let draft = '',
     layer = 'abc',
-    shift = 1, // 0 mati, 1 sekali, 2 caps lock
+    shift = 0, // 0 mati, 1 sekali, 2 caps lock (awal: mati, tanpa kapital otomatis)
     kbOn = false,
     lastShiftTap = 0,
     lastSpace = 0;
@@ -1215,6 +1215,7 @@
   }
 
   function autoCap() {
+    return; // kapital otomatis DIMATIKAN: huruf tetap kecil kecuali shift ditekan manual
     if (shift === 2) return;
     const before = draft.slice(0, caret);
     const want = before === '' || /(^|[.!?]\s+|\n)$/.test(before) ? 1 : 0;
@@ -1302,7 +1303,7 @@
       const lc = cur.toLowerCase();
       const hits = WORDS.filter((w) => w.startsWith(lc) && w !== lc).slice(0, 2);
       list = [`"${cur}"`, hits[0] || '', hits[1] || ''];
-    } else list = draft.slice(0, caret) ? ['aku', 'kamu', 'ya'] : ['Aku', 'Iya', 'Oke'];
+    } else list = draft.slice(0, caret) ? ['aku', 'kamu', 'ya'] : ['aku', 'iya', 'oke'];
     [...kbSuggest.children].forEach((b, i) => {
       b.textContent = list[i] || '';
       b.dataset.w = i === 0 && cur ? '' : list[i] || '';
@@ -1462,7 +1463,7 @@
   function resetComposer() {
     draft = '';
     caret = 0;
-    shift = 1;
+    shift = 0;
     layer = 'abc';
     if (kbOn) buildKeys();
     refreshField();
@@ -1524,7 +1525,7 @@
 
     draft = '';
     caret = 0;
-    shift = 1;
+    shift = 0;
     layer = 'abc';
     if (kbOn) buildKeys();
     refreshField();
