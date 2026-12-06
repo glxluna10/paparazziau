@@ -1059,8 +1059,8 @@
 
   const LAYOUT = {
     abc: [[...'qwertyuiop'], [...'asdfghjkl'], ['shift', ...'zxcvbnm', 'del']],
-    num: [[...'1234567890'], ['-', '/', ':', ';', '(', ')', '$', '&', '@', '"'], ['sym', '.', ',', '?', '!', "'", 'del']],
-    sym: [[...'[]{}#%^*+='], ['_', '\\', '|', '~', '<', '>', '€', '£', '¥', '•'], ['num', '.', ',', '?', '!', "'", 'del']],
+    num: [[...'1234567890'], ['@', '#', '£', '_', '&', '-', '+', '(', ')', '/'], ['sym', '*', '"', "'", ':', ';', '!', '?', 'del']],
+    sym: [['~', '`', '|', '•', '√', 'π', '÷', '×', '¶', '∆'], ['€', '¢', '£', '¥', '^', '°', '=', '{', '}', '\\'], ['num', '%', '©', '®', '™', '✓', '[', ']', 'del']],
   };
   const ICON_SHIFT = (on, lock) =>
     `<svg width="22" height="22" viewBox="0 0 24 24" fill="${on ? '#000' : 'none'}" stroke="${on ? '#000' : '#fff'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.500 3 12.500h5v5h8v-5h5z"/>${lock ? '<path d="M8 21h8"/>' : ''}</svg>`;
@@ -1085,21 +1085,24 @@
     kb.dataset.layer = layer;
     const rows = LAYOUT[layer].map((r, i) => {
       const keys = r
-        .map((k) => {
+        .map((k, j) => {
           if (k === 'shift') return `<button class="kb-key fn wide ${shift ? 'lit' : ''}" data-k="shift">${ICON_SHIFT(shift, shift === 2)}</button>`;
           if (k === 'del') return `<button class="kb-key fn wide" data-k="del">${ICON_DEL}</button>`;
-          if (k === 'num') return `<button class="kb-key fn wide" data-k="num">123</button>`;
-          if (k === 'sym') return `<button class="kb-key fn wide" data-k="sym">#+=</button>`;
+          if (k === 'num') return `<button class="kb-key fn wide" data-k="num">?123</button>`;
+          if (k === 'sym') return `<button class="kb-key fn wide" data-k="sym">=\&lt;</button>`;
           const ch = layer === 'abc' && shift ? k.toUpperCase() : k;
-          return `<button class="kb-key" data-k="${esc(ch)}" data-pop="1">${esc(ch)}</button>`;
+          const alt = layer === 'abc' && i === 0 ? '1234567890'[j] : ''; // angka kecil di atas huruf (tahan untuk mengetik angka)
+          return `<button class="kb-key" data-k="${esc(ch)}" data-pop="1"${alt ? ` data-alt="${alt}"` : ''}>${alt ? `<span class="alt">${alt}</span>` : ''}${esc(ch)}</button>`;
         })
         .join('');
       return `<div class="kb-row r${i}">${keys}</div>`;
     });
     rows.push(
       `<div class="kb-row r3">
-        <button class="kb-key fn mode" data-k="${layer === 'abc' ? 'num' : 'abc'}">${layer === 'abc' ? '123' : 'ABC'}</button>
+        <button class="kb-key fn mode" data-k="${layer === 'abc' ? 'num' : 'abc'}">${layer === 'abc' ? '?123' : 'ABC'}</button>
+        <button class="kb-key fn pun" data-k="," data-pop="1">,</button>
         <button class="kb-key space" data-k=" ">${KB_SPACE}</button>
+        <button class="kb-key fn pun" data-k="." data-pop="1">.</button>
         <button class="kb-key fn ret" data-k="return">${KB_RETURN}</button>
       </div>`,
     );
@@ -1337,7 +1340,7 @@
     if (!el.dataset.pop) return;
     const kr = kb.getBoundingClientRect(),
       r = el.getBoundingClientRect();
-    kbPop.textContent = el.textContent;
+    kbPop.textContent = el.dataset.k;
     const w = 56;
     const left = Math.min(Math.max(r.left - kr.left + r.width / 2 - w / 2, 2), kr.width - w - 2);
     kbPop.style.left = left + 'px';
@@ -1362,7 +1365,15 @@
     el.classList.add('down');
     showPop(el);
     const k = el.dataset.k;
-    pressKey(k);
+    if (el.dataset.alt) {
+      // huruf dengan angka kecil: ketuk = huruf, tahan = angka
+      altFired = false;
+      holdT = setTimeout(() => {
+        altFired = true;
+        kbPop.textContent = el.dataset.alt;
+        pressKey(el.dataset.alt);
+      }, 380);
+    } else pressKey(k);
     if (k === 'del') {
       holdT = setTimeout(
         () =>
@@ -1374,7 +1385,17 @@
       );
     }
   });
-  ['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => downEl && setTimeout(endTouch, 60)));
+  let altFired = false;
+  ['pointerup', 'pointercancel'].forEach((t) =>
+    window.addEventListener(t, (ev) => {
+      if (!downEl) return;
+      if (downEl.dataset.alt && !altFired && ev.type === 'pointerup') {
+        clearTimeout(holdT);
+        pressKey(downEl.dataset.k);
+      }
+      setTimeout(endTouch, 60);
+    }),
+  );
   kbKeys.addEventListener('pointerleave', () => setTimeout(endTouch, 60));
 
   /* --- buka / tutup keyboard --- */
@@ -2598,7 +2619,7 @@
 
   /* ---- PENGETIKAN OTOMATIS: keyboard tampak ditekan sendiri, tanpa hint, input pembaca dikunci ---- */
   let autoRunning = false;
-  const layerOf = (ch) => (/[a-z]/i.test(ch) ? 'abc' : LAYOUT.num.flat().includes(ch) ? 'num' : LAYOUT.sym.flat().includes(ch) ? 'sym' : null);
+  const layerOf = (ch) => (/[a-z]/i.test(ch) ? 'abc' : ch === '.' || ch === ',' ? layer : LAYOUT.num.flat().includes(ch) ? 'num' : LAYOUT.sym.flat().includes(ch) ? 'sym' : null);
   async function tapKey(k) {
     const el = [...kbKeys.querySelectorAll('.kb-key')].find((x) => x.dataset.k.toLowerCase() === k.toLowerCase());
     if (el) {
