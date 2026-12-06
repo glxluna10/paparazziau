@@ -3878,3 +3878,20 @@ button {
   .intro-note hr { margin: 10px auto; }
   .intro-actions { margin-top: 20px; gap: 10px; }
 }
+
+/* Keyboard gaya HP: angka kecil di atas huruf, titik & koma di baris bawah */
+.kb-key { position: relative; }
+.kb-key .alt {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1;
+  color: #9a9aa0;
+  pointer-events: none;
+}
+.kb-key.mode { flex: 0 0 17%; }
+.kb-key.pun { flex: 0 0 11%; font-size: 24px; }
+.kb-key.ret { flex: 0 0 20%; }
