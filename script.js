@@ -109,15 +109,39 @@
     }, 1500);
   });
   $('introMute').addEventListener('click', () => !introBusy && startGame(false));
-  $('unlockBtn').addEventListener('click', openPasscode);
-  lock.addEventListener('click', openPasscode);
-
-  let startY = null;
-  lock.addEventListener('pointerdown', (e) => (startY = e.clientY));
-  lock.addEventListener('pointerup', (e) => {
-    if (startY !== null && startY - e.clientY > 50) openPasscode();
-    startY = null;
+  /* Lockscreen hanya terbuka dengan GESER KE ATAS (ketukan biasa tidak membuka).
+     Isi lockscreen ikut bergerak mengikuti jari/mouse, lalu kembali kalau geserannya kurang jauh. */
+  let swipe = null;
+  const moving = [lock.querySelector('.lock-top'), $('unlockBtn')];
+  function dragLock(up) {
+    moving.forEach((el) => {
+      el.style.transition = 'none';
+      el.style.animation = 'none';
+      el.style.transform = `translateY(${-up}px)`;
+      el.style.opacity = Math.max(0, 1 - up / 260);
+    });
+  }
+  function resetLock() {
+    moving.forEach((el) => (el.style.transition = el.style.animation = el.style.transform = el.style.opacity = ''));
+  }
+  lock.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0 || lock.classList.contains('away')) return;
+    swipe = { id: e.pointerId, y: e.clientY, t: e.timeStamp };
+    lock.setPointerCapture(e.pointerId);
   });
+  lock.addEventListener('pointermove', (e) => {
+    if (swipe && e.pointerId === swipe.id) dragLock(Math.max(0, swipe.y - e.clientY));
+  });
+  function endSwipe(e) {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const up = swipe.y - e.clientY;
+    const fast = up / Math.max(1, e.timeStamp - swipe.t) > 0.5;
+    swipe = null;
+    resetLock();
+    if (e.type === 'pointerup' && (up > 120 || (up > 40 && fast))) openPasscode();
+  }
+  lock.addEventListener('pointerup', endSwipe);
+  lock.addEventListener('pointercancel', endSwipe);
   window.addEventListener('keydown', (e) => {
     if (passcode.classList.contains('show')) {
       if (/^\d$/.test(e.key)) press(e.key);
@@ -125,7 +149,7 @@
       else if (e.key === 'Escape') cancel();
     } else if (intro.classList.contains('show')) {
       // di halaman judul pemain harus memilih lewat tombol (Enter diabaikan)
-    } else if (e.key === 'Enter' && lock.style.display !== 'none') openPasscode();
+    } else if (e.key === 'ArrowUp' && lock.style.display !== 'none') openPasscode();
   });
 
   function render() {
